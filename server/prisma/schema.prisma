@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── User ──────────────────────────────────────────────────
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  avatar       String?
+  provider     String?      // "google" | "linkedin" | "github" | "email"
+  providerId   String?
+
+  resumes     Resume[]
+  interviews  Interview[]
+  assessments Assessment[]
+  progress    Progress[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Resume ────────────────────────────────────────────────
+model Resume {
+  id     String @id @default(uuid())
+  userId String
+  title  String
+  rawText String        // extracted resume text (not JSON)
+  fileUrl String?
+  atsScore Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ─── Interview ─────────────────────────────────────────────
+model Interview {
+  id     String @id @default(uuid())
+  userId String
+  role   String // e.g. "Frontend Engineer"
+  type   String // "technical" | "behavioral" | "system-design"
+  status String // "scheduled" | "in-progress" | "completed" | "cancelled"
+
+  scheduledAt DateTime?
+  completedAt DateTime?
+  score       Int?
+  feedback    String?       // plain text feedback (not JSON)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ─── Assessment ────────────────────────────────────────────
+model Assessment {
+  id     String @id @default(uuid())
+  userId String
+  title  String
+  category   String // "frontend" | "backend" | "fullstack" | "dsa" | "system-design"
+  difficulty String // "beginner" | "intermediate" | "advanced"
+  status     String // "started" | "completed" | "reviewed"
+
+  score    Int?
+  maxScore Int
+  duration Int    // minutes
+  questions Json  // array of questions/answers (structured data for AI grading)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([category])
+}
+
+// ─── Progress ──────────────────────────────────────────────
+model Progress {
+  id     String @id @default(uuid())
+  userId String
+  category String // "coding" | "system-design" | "behavioral" | "resume"
+  metric   String // "questions-solved" | "avg-score" | "interviews-completed"
+  value    Int
+  weekStart DateTime // start of the week for weekly aggregates
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, category, weekStart])
+  @@unique([userId, category, metric, weekStart])
+}
+
+// ─── Skill ─────────────────────────────────────────────────
+model Skill {
+  id   String @id @default(uuid())
+  name String @unique
+
+  // Reserved for future Resume Intelligence, AI Mentor, Company Preparation modules
+  // Will be extended with:
+  //   - category        String   // "technical" | "soft-skill"
+  //   - aliases         String[]
+  //   - relatedSkills   Skill[]
+  //   - userEndorsements UserSkill[]
+  //   - assessmentCriteria Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}

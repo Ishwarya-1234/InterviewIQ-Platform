@@ -1,0 +1,21 @@
+import express from "express";
+import cors from "cors";
+import authRoutes from "./routes/auth.routes";
+import { API_PREFIX } from "./config/constants";
+
+const app = express();
+
+// ─── Middleware ─────────────────────────────────────────────
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// ─── Health Check ──────────────────────────────────────────
+app.get("/health", (_req, res) => {
+  res.json({ status: "OK" });
+});
+
+// ─── Routes ────────────────────────────────────────────────
+app.use(`${API_PREFIX}/auth`, authRoutes);
+
+export default app;

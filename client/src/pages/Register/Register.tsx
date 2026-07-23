@@ -1,0 +1,143 @@
+import { Link } from "react-router-dom";
+import AuthLayout from "../../components/auth/AuthLayout";
+import AuthCard from "../../components/auth/AuthCard";
+import AuthInput from "../../components/auth/AuthInput";
+import PasswordInput from "../../components/auth/PasswordInput";
+import PasswordStrengthBar from "../../components/auth/PasswordStrengthBar";
+import SocialButton from "../../components/auth/SocialButton";
+import Divider from "../../components/auth/Divider";
+import AuthSubmitButton from "../../components/auth/AuthSubmitButton";
+import { useAuth } from "../../hooks/useAuth";
+import { useForm } from "../../hooks/useForm";
+import { useToast } from "../../hooks/useToast";
+import {
+  validateEmail,
+  validatePasswordRegister,
+  validateConfirmPassword,
+  validateName,
+} from "../../utils/validators";
+
+interface RegisterFormValues {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+function Register() {
+  const { register, isSubmitting } = useAuth();
+  const { showSuccess, showError } = useToast();
+
+  const validate = (values: RegisterFormValues) => ({
+    name: validateName(values.name),
+    email: validateEmail(values.email),
+    password: validatePasswordRegister(values.password),
+    confirmPassword: validateConfirmPassword(
+      values.confirmPassword,
+      values.password,
+    ),
+  });
+
+  const handleRegisterSubmit = async (values: RegisterFormValues) => {
+    await register({
+      name: values.name,
+      email: values.email,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+    });
+    showSuccess("Account created! Welcome to InterviewIQ.");
+  };
+
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit } =
+    useForm<RegisterFormValues>({
+      initialValues: { name: "", email: "", password: "", confirmPassword: "" },
+      validate,
+      onSubmit: handleRegisterSubmit,
+    });
+
+  return (
+    <AuthLayout>
+      <AuthCard
+        title="Create an account"
+        subtitle="Start your interview preparation journey"
+      >
+        <form onSubmit={handleSubmit} noValidate>
+          <AuthInput
+            label="Full name"
+            name="name"
+            icon="user"
+            placeholder="John Doe"
+            value={values.name}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={touched.name ? errors.name : undefined}
+            autoComplete="name"
+          />
+          <AuthInput
+            label="Email"
+            type="email"
+            name="email"
+            icon="mail"
+            placeholder="you@example.com"
+            value={values.email}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={touched.email ? errors.email : undefined}
+            autoComplete="email"
+          />
+          <PasswordInput
+            label="Password"
+            name="password"
+            value={values.password}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="Create a strong password"
+            error={touched.password ? errors.password : undefined}
+            autoComplete="new-password"
+          />
+          <PasswordStrengthBar password={values.password} />
+          <PasswordInput
+            label="Confirm password"
+            name="confirmPassword"
+            value={values.confirmPassword}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="Re-enter your password"
+            error={touched.confirmPassword ? errors.confirmPassword : undefined}
+            autoComplete="new-password"
+          />
+          <AuthSubmitButton isLoading={isSubmitting}>
+            Create account
+          </AuthSubmitButton>
+        </form>
+        <p className="text-xs text-slate-500 text-center mt-4">
+          By creating an account, you agree to our{" "}
+          <span className="text-indigo-400 cursor-pointer hover:text-indigo-300 transition">
+            Terms of Service
+          </span>{" "}
+          and{" "}
+          <span className="text-indigo-400 cursor-pointer hover:text-indigo-300 transition">
+            Privacy Policy
+          </span>
+        </p>
+        <Divider />
+        <div className="flex flex-col gap-3">
+          <SocialButton provider="google" />
+          <SocialButton provider="linkedin" />
+          <SocialButton provider="github" />
+        </div>
+        <p className="text-center text-sm text-slate-400 mt-6">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="text-indigo-400 hover:text-indigo-300 transition font-medium"
+          >
+            Sign in
+          </Link>
+        </p>
+      </AuthCard>
+    </AuthLayout>
+  );
+}
+
+export default Register;
