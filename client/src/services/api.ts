@@ -1,7 +1,7 @@
 import type { ApiResponse } from "../types/common";
 import { formatError } from "../utils/format";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api/v1";
 
 // ─── Token Management ──────────────────────────────────────
 const TOKEN_KEY = "interviewiq_token";

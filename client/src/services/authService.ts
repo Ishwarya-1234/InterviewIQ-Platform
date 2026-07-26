@@ -18,21 +18,34 @@ import {
 // ─── Login ─────────────────────────────────────────────────
 export async function login(
   payload: LoginPayload,
-): Promise<
-  ApiResponse<{ user: AuthUser; token: string; refreshToken: string }>
-> {
+): Promise<ApiResponse<{ user: AuthUser }>> {
+  // Backend returns { success, data: { id, name, email, provider, createdAt } }
+  // We need to map it to { success, data: { user: { id, name, email, ... } } }
   const response = await post<{
-    user: AuthUser;
-    token: string;
-    refreshToken: string;
+    id: string;
+    name: string;
+    email: string;
+    provider: string | null;
+    createdAt: string;
   }>("/auth/login", payload);
 
   if (response.success && response.data) {
-    setStoredToken(response.data.token);
-    setStoredRefreshToken(response.data.refreshToken);
+    const userData = response.data;
+    const user: AuthUser = {
+      id: userData.id,
+      name: userData.name,
+      email: userData.email,
+      provider:
+        userData.provider === "email"
+          ? "email"
+          : (userData.provider as AuthUser["provider"]),
+      createdAt: userData.createdAt,
+    };
+
+    return { success: true, data: { user } };
   }
 
-  return response;
+  return { success: false, error: response.error || "Login failed" };
 }
 
 // ─── Register ──────────────────────────────────────────────

@@ -17,15 +17,34 @@ export async function login(
   const { email, password } = req.body;
 
   try {
-    await authService.login(email, password);
-    // Placeholder — will return token + user when implemented
-    res.status(501).json({
-      success: false,
-      message: "Login not implemented",
+    const user = await authService.login(email, password);
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        provider: user.provider,
+        createdAt: user.createdAt,
+      },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Login failed";
-    res.status(501).json({ success: false, message });
+
+    if (message === "Invalid email or password") {
+      res.status(401).json({
+        success: false,
+        message,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
   }
 }
 
@@ -37,15 +56,35 @@ export async function register(
   const { name, email, password } = req.body;
 
   try {
-    await authService.register(name, email, password);
-    res.status(501).json({
-      success: false,
-      message: "Register not implemented",
+    const user = await authService.register(name, email, password);
+
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        provider: user.provider,
+        createdAt: user.createdAt,
+      },
     });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Registration failed";
-    res.status(501).json({ success: false, message });
+
+    if (message === "User already exists") {
+      res.status(409).json({
+        success: false,
+        message,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
   }
 }
 

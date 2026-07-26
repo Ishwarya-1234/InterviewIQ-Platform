@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
 import AuthInput from "../../components/auth/AuthInput";
@@ -7,9 +8,9 @@ import PasswordStrengthBar from "../../components/auth/PasswordStrengthBar";
 import SocialButton from "../../components/auth/SocialButton";
 import Divider from "../../components/auth/Divider";
 import AuthSubmitButton from "../../components/auth/AuthSubmitButton";
-import { useAuth } from "../../hooks/useAuth";
 import { useForm } from "../../hooks/useForm";
 import { useToast } from "../../hooks/useToast";
+import { registerUser } from "../../services/auth.service";
 import {
   validateEmail,
   validatePasswordRegister,
@@ -25,8 +26,10 @@ interface RegisterFormValues {
 }
 
 function Register() {
-  const { register, isSubmitting } = useAuth();
-  const { showSuccess, showError } = useToast();
+  const navigate = useNavigate();
+  const { showSuccess } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const validate = (values: RegisterFormValues) => ({
     name: validateName(values.name),
@@ -39,13 +42,33 @@ function Register() {
   });
 
   const handleRegisterSubmit = async (values: RegisterFormValues) => {
-    await register({
-      name: values.name,
-      email: values.email,
-      password: values.password,
-      confirmPassword: values.confirmPassword,
-    });
-    showSuccess("Account created! Welcome to InterviewIQ.");
+    setApiError(null);
+    setIsSubmitting(true);
+
+    try {
+      const result = await registerUser({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+        confirmPassword: values.confirmPassword,
+      });
+
+      if (result.success) {
+        showSuccess("Account created successfully!");
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        navigate("/login");
+      } else {
+        setApiError(result.error || "Registration failed. Please try again.");
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred. Please try again.";
+      setApiError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const { values, errors, touched, handleChange, handleBlur, handleSubmit } =
@@ -107,8 +130,13 @@ function Register() {
             autoComplete="new-password"
           />
           <AuthSubmitButton isLoading={isSubmitting}>
-            Create account
+            {isSubmitting ? "Creating account..." : "Create account"}
           </AuthSubmitButton>
+          {apiError && (
+            <div className="mt-4 p-3 bg-red-900/30 border border-red-700 rounded-lg text-red-400 text-sm text-center">
+              {apiError}
+            </div>
+          )}
         </form>
         <p className="text-xs text-slate-500 text-center mt-4">
           By creating an account, you agree to our{" "}

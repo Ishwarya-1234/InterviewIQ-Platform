@@ -1,5 +1,7 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { logger } from "./logger";
+import { env } from "./env";
 
 // ─── Singleton ─────────────────────────────────────────────
 let prisma: PrismaClient | null = null;
@@ -7,12 +9,12 @@ let prisma: PrismaClient | null = null;
 /**
  * Returns the singleton PrismaClient instance.
  * Creates the instance on first call.
- * In Prisma v7, constructor options use adapter-based config (e.g. PrismaPg).
- * The standard PrismaClient() with no args uses the datasource URL from config.
+ * Uses the PrismaPg adapter for PostgreSQL driver connectivity.
  */
 export function getPrismaClient(): PrismaClient {
   if (!prisma) {
-    prisma = new PrismaClient();
+    const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
+    prisma = new PrismaClient({ adapter });
   }
   return prisma;
 }

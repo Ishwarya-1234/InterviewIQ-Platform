@@ -1,4 +1,4 @@
-import { type FormEvent } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
@@ -7,11 +7,10 @@ import PasswordInput from "../../components/auth/PasswordInput";
 import SocialButton from "../../components/auth/SocialButton";
 import Divider from "../../components/auth/Divider";
 import AuthSubmitButton from "../../components/auth/AuthSubmitButton";
-import { useAuth } from "../../hooks/useAuth";
 import { useForm } from "../../hooks/useForm";
 import { useToast } from "../../hooks/useToast";
+import { useAuth } from "../../hooks/useAuth";
 import { validateEmail, validatePassword } from "../../utils/validators";
-import type { LoginPayload } from "../../types/auth";
 
 interface LoginFormValues {
   email: string;
@@ -20,9 +19,26 @@ interface LoginFormValues {
 }
 
 function Login() {
-  const { login, isSubmitting } = useAuth();
   const navigate = useNavigate();
-  const { showError, showSuccess } = useToast();
+  const { showSuccess } = useToast();
+  const { login, isAuthenticated, isLoading, isSubmitting, error } = useAuth();
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  // Navigate when login succeeds
+  useEffect(() => {
+    if (isAuthenticated && !isLoading) {
+      showSuccess("Login successful!");
+      const timer = setTimeout(() => navigate("/dashboard"), 900);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, isLoading, navigate, showSuccess]);
+
+  // Sync auth context error to local display
+  useEffect(() => {
+    if (error) {
+      setApiError(error);
+    }
+  }, [error]);
 
   const validate = (values: LoginFormValues) => ({
     email: validateEmail(values.email),
@@ -30,14 +46,11 @@ function Login() {
   });
 
   const handleLoginSubmit = async (values: LoginFormValues) => {
+    setApiError(null);
     await login({
       email: values.email,
       password: values.password,
-      remember: values.remember,
-    } as LoginPayload);
-    // AuthProvider handles dispatching success/failure
-    // On success the PublicRoute will redirect to /dashboard
-    showSuccess("Welcome back!");
+    });
   };
 
   const { values, errors, touched, handleChange, handleBlur, handleSubmit } =
@@ -96,7 +109,14 @@ function Login() {
               Forgot password?
             </Link>
           </div>
-          <AuthSubmitButton isLoading={isSubmitting}>Sign in</AuthSubmitButton>
+          <AuthSubmitButton isLoading={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Sign in"}
+          </AuthSubmitButton>
+          {apiError && (
+            <div className="mt-4 p-3 bg-red-900/30 border border-red-700 rounded-lg text-red-400 text-sm text-center">
+              {apiError}
+            </div>
+          )}
         </form>
         <Divider />
         <div className="flex flex-col gap-3">
@@ -110,7 +130,7 @@ function Login() {
             to="/register"
             className="text-indigo-400 hover:text-indigo-300 transition font-medium"
           >
-            Create one
+            Create Account
           </Link>
         </p>
       </AuthCard>
