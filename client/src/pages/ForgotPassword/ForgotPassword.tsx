@@ -17,7 +17,7 @@ interface ForgotPasswordFormValues {
 function ForgotPassword() {
   const [sent, setSent] = useState(false);
   const { forgotPassword, isSubmitting } = useAuth();
-  const { showSuccess, showError } = useToast();
+  const { showSuccess } = useToast();
 
   const validate = (values: ForgotPasswordFormValues) => ({
     email: validateEmail(values.email),

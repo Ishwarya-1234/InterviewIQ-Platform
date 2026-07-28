@@ -1,6 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle, AlertCircle } from "lucide-react";
-import { lazy, Suspense } from "react";
+import { AlertCircle } from "lucide-react";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
 import PasswordInput from "../../components/auth/PasswordInput";
@@ -24,7 +23,7 @@ function ResetPassword() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const { resetPassword, isSubmitting } = useAuth();
-  const { showSuccess, showError } = useToast();
+  const { showSuccess } = useToast();
 
   const tokenError = validateToken(token);
 

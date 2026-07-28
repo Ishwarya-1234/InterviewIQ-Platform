@@ -1,0 +1,2 @@
+src/pages/Dashboard/Dashboard.tsx(6,1): error TS6133: 'RecentActivity' is declared but its value is never read.
+src/pages/ForgotPassword/ForgotPassword.tsx(20,24): error TS6133: 'showError' is declared but its value is never read.

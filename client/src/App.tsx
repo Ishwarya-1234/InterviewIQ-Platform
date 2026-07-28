@@ -8,6 +8,11 @@ import Landing from "./pages/Landing/Landing";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import Dashboard from "./pages/Dashboard/Dashboard";
+import ResumeAnalyzer from "./pages/ResumeAnalyzer/ResumeAnalyzer";
+import MockInterview from "./pages/MockInterview/MockInterview";
+import CareerRoadmap from "./pages/CareerRoadmap/CareerRoadmap";
+import JobTracker from "./pages/JobTracker/JobTracker";
+import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Assessment from "./pages/Assessment/Assessment";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
@@ -60,6 +65,46 @@ function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resume-analyzer"
+            element={
+              <ProtectedRoute>
+                <ResumeAnalyzer />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mock-interview"
+            element={
+              <ProtectedRoute>
+                <MockInterview />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/career-roadmap"
+            element={
+              <ProtectedRoute>
+                <CareerRoadmap />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/job-tracker"
+            element={
+              <ProtectedRoute>
+                <JobTracker />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
               </ProtectedRoute>
             }
           />
