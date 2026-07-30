@@ -1,28 +1,10 @@
 import DashboardLayout from "../../components/dashboard/DashboardLayout";
+import ResumeUpload from "../../components/resume/ResumeUpload";
 
 function ResumeAnalyzer() {
   return (
     <DashboardLayout>
-      <div className="flex flex-col items-center justify-center h-full text-center">
-        <div className="w-16 h-16 rounded-full bg-indigo-600/10 flex items-center justify-center mb-6">
-          <svg
-            className="w-8 h-8 text-indigo-400"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-          Resume Analyzer - Coming Soon
-        </h1>
-        <p className="text-slate-400">This feature is under development.</p>
-      </div>
+      <ResumeUpload />
     </DashboardLayout>
   );
 }

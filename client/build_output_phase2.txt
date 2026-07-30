@@ -1,0 +1,18 @@
+
+> client@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 2229 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:   0.29 kB
+dist/assets/index-PWxhRBZw.css   36.51 kB │ gzip:   6.91 kB
+dist/assets/index-B4lzEERF.js   400.63 kB │ gzip: 125.03 kB
+
+[33m[33m[PLUGIN_TIMINGS] [0mYour build spent significant time in plugins. Here is a breakdown:
+  - rolldown:vite-resolve (49%)
+  - @tailwindcss/vite:generate:build (21%)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[39m
+[32m✓ built in 7.28s[39m

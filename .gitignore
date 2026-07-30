@@ -33,3 +33,5 @@ server/src/generated/prisma/
 .DS_Store
 Thumbs.db
 
+# ─── Uploaded files ──────────────────────────────────
+server/uploads/
