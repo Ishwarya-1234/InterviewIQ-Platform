@@ -1,0 +1,17 @@
+
+> client@0.0.0 build
+> tsc -b && vite build
+
+src/components/resume/ResumeParsedData.tsx(10,6): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/resume/ResumeParsedData.tsx(44,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/resume/ResumeParsedData.tsx(55,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(59,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/resume/ResumeParsedData.tsx(72,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(76,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/resume/ResumeParsedData.tsx(90,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(94,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/resume/ResumeParsedData.tsx(115,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(128,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(130,4): error TS1005: '}' expected.
+src/components/resume/ResumeParsedData.tsx(131,1): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/resume/ResumeParsedData.tsx(134,1): error TS1005: '</' expected.

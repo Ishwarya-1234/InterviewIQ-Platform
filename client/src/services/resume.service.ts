@@ -2,11 +2,42 @@ import type { ApiResponse } from "../types/common";
 import { getStoredToken } from "./api";
 
 // ─── Types ─────────────────────────────────────────────────
+export interface EducationEntry {
+  degree: string;
+  institution: string;
+  year?: string;
+}
+
+export interface ExperienceEntry {
+  title: string;
+  company: string;
+  duration?: string;
+  description?: string;
+}
+
+export interface ProjectEntry {
+  name: string;
+  description?: string;
+  technologies?: string[];
+}
+
+export interface ParsedResume {
+  name: string;
+  email: string;
+  phone: string;
+  skills: string[];
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
+  projects: ProjectEntry[];
+  certifications: string[];
+}
+
 export interface UploadedFileInfo {
   filename: string;
   originalName: string;
   size: number;
   uploadedAt: string;
+  parsed: ParsedResume;
 }
 
 // ─── Constants ─────────────────────────────────────────────
@@ -21,7 +52,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api/v1";
  *
  * @param file - The File object to upload.
  * @param onProgress - Optional callback receiving progress percentage (0-100).
- * @returns A promise resolving to the API response with file metadata.
+ * @returns A promise resolving to the API response with file metadata and parsed data.
  */
 export function uploadResume(
   file: File,

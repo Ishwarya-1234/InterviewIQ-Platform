@@ -13,6 +13,7 @@ import MockInterview from "./pages/MockInterview/MockInterview";
 import CareerRoadmap from "./pages/CareerRoadmap/CareerRoadmap";
 import JobTracker from "./pages/JobTracker/JobTracker";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
+import Profile from "./pages/Profile/Profile";
 import Assessment from "./pages/Assessment/Assessment";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
@@ -105,6 +106,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             }
           />

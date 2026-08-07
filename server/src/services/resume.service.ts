@@ -1,6 +1,8 @@
 import path from "node:path";
 import fs from "node:fs/promises";
 import { logger } from "../config/logger";
+import { parserService } from "./parser.service";
+import type { ParsedResume } from "./parser.service";
 
 // ─── Logger ────────────────────────────────────────────────
 const log = logger.child("ResumeService");
@@ -19,6 +21,10 @@ export interface UploadedFileInfo {
   originalName: string;
   size: number;
   uploadedAt: string;
+}
+
+export interface UploadWithParsedData extends UploadedFileInfo {
+  parsed: ParsedResume;
 }
 
 // ─── ResumeService ─────────────────────────────────────────
@@ -40,10 +46,6 @@ export class ResumeService {
 
   /**
    * Validate the uploaded file's MIME type and size.
-   *
-   * @param mimeType - The MIME type of the uploaded file.
-   * @param fileSize - The size of the uploaded file in bytes.
-   * @throws {Error} If validation fails.
    */
   validateFile(mimeType: string, fileSize: number): void {
     if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
@@ -60,12 +62,7 @@ export class ResumeService {
   }
 
   /**
-   * Save the uploaded file info and return metadata.
-   *
-   * @param filename - The name of the file saved on disk.
-   * @param originalName - The original name of the uploaded file.
-   * @param size - The file size in bytes.
-   * @returns Metadata about the uploaded file.
+   * Get basic file info metadata.
    */
   getFileInfo(
     filename: string,
@@ -78,6 +75,50 @@ export class ResumeService {
       size,
       uploadedAt: new Date().toISOString(),
     };
+  }
+
+  /**
+   * Process an uploaded resume: extract text and parse it.
+   * Combines upload metadata with parsed data in a single step.
+   */
+  async processUpload(
+    filename: string,
+    originalName: string,
+    size: number,
+  ): Promise<UploadWithParsedData> {
+    const fileInfo = this.getFileInfo(filename, originalName, size);
+
+    log.info(`Processing resume: ${originalName}`);
+
+    try {
+      const text = await parserService.extractText(filename);
+      const parsed = parserService.parse(text);
+
+      log.info(`Successfully parsed resume: ${originalName}`);
+
+      return {
+        ...fileInfo,
+        parsed,
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      log.error(`Failed to parse resume ${originalName}: ${message}`);
+
+      // Return file info with empty parsed data on parse failure
+      return {
+        ...fileInfo,
+        parsed: {
+          name: "",
+          email: "",
+          phone: "",
+          skills: [],
+          education: [],
+          experience: [],
+          projects: [],
+          certifications: [],
+        },
+      };
+    }
   }
 }
 

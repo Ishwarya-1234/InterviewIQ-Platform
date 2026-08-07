@@ -1,0 +1,18 @@
+
+> client@0.0.0 build
+> tsc -b && vite build
+
+src/components/layout/CTA.tsx(16,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/layout/Footer.tsx(66,6): error TS17008: JSX element 'footer' has no corresponding closing tag.
+src/components/layout/Footer.tsx(67,8): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/layout/Footer.tsx(68,10): error TS17008: JSX element 'div' has no corresponding closing tag.
+src/components/layout/Footer.tsx(123,7): error TS17002: Expected corresponding JSX closing tag for 'div'.
+src/components/layout/Footer.tsx(125,1): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/layout/Footer.tsx(128,1): error TS1005: '</' expected.
+src/components/layout/Navbar.tsx(23,6): error TS17008: JSX element 'header' has no corresponding closing tag.
+src/components/layout/Navbar.tsx(89,8): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/layout/Navbar.tsx(90,7): error TS17002: Expected corresponding JSX closing tag for 'div'.
+src/components/layout/Navbar.tsx(91,4): error TS1005: '}' expected.
+src/components/layout/Navbar.tsx(92,1): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+src/components/layout/Navbar.tsx(95,1): error TS1005: '</' expected.
+src/components/layout/Testimonials.tsx(67,14): error TS17008: JSX element 'div' has no corresponding closing tag.

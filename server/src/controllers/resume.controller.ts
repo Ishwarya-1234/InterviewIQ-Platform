@@ -57,7 +57,7 @@ export const upload = multer({
  * POST /resume/upload
  *
  * Handles resume file upload. Expects a single file field named "resume".
- * Returns metadata about the uploaded file.
+ * Returns metadata about the uploaded file and parsed resume data.
  */
 export async function uploadResume(
   req: AuthenticatedRequest,
@@ -79,12 +79,17 @@ export async function uploadResume(
       `Resume uploaded by user ${req.user?.id}: ${originalname} (${(size / 1024).toFixed(2)} KB)`,
     );
 
-    const fileInfo = resumeService.getFileInfo(filename, originalname, size);
+    // Process upload: extract text and parse resume data in single step
+    const result = await resumeService.processUpload(
+      filename,
+      originalname,
+      size,
+    );
 
     res.status(200).json({
       success: true,
-      message: "Resume uploaded successfully",
-      data: fileInfo,
+      message: "Resume uploaded and parsed successfully",
+      data: result,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Upload failed";

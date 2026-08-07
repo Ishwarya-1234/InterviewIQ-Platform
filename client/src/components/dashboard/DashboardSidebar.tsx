@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
+  UserRound,
   FileText,
   Mic,
   Route,
@@ -14,6 +15,11 @@ const navItems = [
     label: "Dashboard",
     path: "/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    label: "Profile",
+    path: "/profile",
+    icon: UserRound,
   },
   {
     label: "Resume Analyzer",

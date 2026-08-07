@@ -1,61 +1,61 @@
-# Dashboard Polish - TODO
+# Sprint 2 — Milestone 1: User Profile Page (UI only)
 
-## Issues Found (After Analysis)
+## Structure
 
-### 1. TypeScript Errors in ResetPassword.tsx
+- [x] client/src/pages/Profile/Profile.tsx (main page)
+- [x] client/src/pages/Profile/components/ProfileHeader.tsx
+- [x] client/src/pages/Profile/components/AboutCard.tsx
+- [x] client/src/pages/Profile/components/SkillsCard.tsx
+- [x] client/src/pages/Profile/components/LanguagesCard.tsx
+- [x] client/src/pages/Profile/components/CommunityCard.tsx
+- [x] client/src/pages/Profile/components/ReputationCard.tsx
+- [x] client/src/pages/Profile/components/ActivityTimeline.tsx
 
-- **Unused imports:** `lazy`, `Suspense`, `CheckCircle` (from line 2)
-- `noUnusedLocals: true` in tsconfig → will fail build
+## Profile Header
 
-### 2. Placeholder Pages Have Unused `user` Destructuring
+- [x] Premium gradient cover banner
+- [x] Profile picture OR avatar support (both prepared)
+- [x] User name, InterviewIQ Score, Tier badge
+- [x] Edit Profile button
 
-- ResumeAnalyzer.tsx, MockInterview.tsx, CareerRoadmap.tsx, JobTracker.tsx, SettingsPage.tsx all:
-  ```ts
-  const { user } = useAuth(); // `user` is destructured but never used
-  ```
-- With `noUnusedLocals: true`, this will cause TS errors
+## About
 
-### 3. Dashboard.tsx Has Broken JSX
+- [x] Premium typography, expandable See More/See Less
 
-- Missing closing `</div>` for the Quick Actions grid
-- Missing closing `</div>` for the outer `space-y-6` div
-- Missing closing `</DashboardLayout>` tag alignment issue
+## Skills
 
-### 4. Sidebar Navigation - Already Works
+- [x] Chip layout, no percentages/ratings/levels
 
-- `DashboardSidebar.tsx` already has `Link` components with correct paths
-- Uses `useLocation()` for active highlighting ✓
-- But need to ensure the routes are configured correctly in App.tsx (they are)
+## Languages
 
-### 5. Quick Action Cards - Already Works
+- [x] Chip layout, same design language as Skills
 
-- `Dashboard.tsx` already has `onClick={() => navigate(action.path)}` ✓
-- Paths map correctly to existing routes ✓
+## Community Summary
 
-### 6. Greeting Enhancement
+- [x] Articles, Discussions, Interview Experiences cards (clickable placeholders -> /community/\*)
 
-- Need to update `getGreeting()` to use "Welcome back" fallback
-- Already has time-based greeting but format can be improved
+## Reputation Badges
 
-## Plan
+- [x] Premium locked badge cards (Helpful Contributor, Resume Expert, Mock Interview Champion, Top Mentor)
 
-### Step 1: Fix TypeScript Errors
+## Activity Timeline
 
-- Remove unused imports in ResetPassword.tsx (`lazy`, `Suspense`, `CheckCircle`)
-- Remove unused `{ user }` destructuring from all 5 placeholder pages
+- [x] Vertical timeline: Uploaded Resume, Completed Mock Interview, Published Article, Joined Discussion
 
-### Step 2: Fix Dashboard.tsx JSX Structure
+## Routing / Nav
 
-- Add missing closing `</div>` tags
+- [x] Add /profile protected route in App.tsx
+- [x] Add Profile nav item to DashboardSidebar
+- [x] Change DashboardNavbar "My Profile" to /profile
 
-### Step 3: Update Greeting
+## Design
 
-- Improve `getGreeting()` to produce better formatted greeting
+- [x] Design tokens only, Lucide icons, glassmorphism, Framer Motion (fade/stagger/hover lift)
 
-### Step 4: Verify Sidebar Active Highlighting (already working)
+## Verification
 
-- Confirm `useLocation` logic is correct
+- [x] Client build: npm run build — zero errors
+- [x] Server build: npm run build — zero errors
 
-### Step 5: Build Verification
-
-- Run `tsc --noEmit` to verify zero errors
+Scope: No Projects, Certifications, Achievements, Skill Levels, or Backend.
+</content>

@@ -91,7 +91,7 @@ function DashboardNavbar({ onMobileMenuClick }: DashboardNavbarProps) {
                 <div className="py-1">
                   <button
                     type="button"
-                    onClick={() => navigateTo("/settings")}
+                    onClick={() => navigateTo("/profile")}
                     className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
                   >
                     <User className="w-4 h-4 text-slate-500" />
