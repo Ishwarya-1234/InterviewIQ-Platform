@@ -1,0 +1,13 @@
+◇ injected env (1) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+[90m2026-08-08T14:35:36.639Z[0m [32m[1mINFO[0m Upserted category: dsa
+[90m2026-08-08T14:35:36.641Z[0m [32m[1mINFO[0m Upserted category: technical
+[90m2026-08-08T14:35:36.643Z[0m [32m[1mINFO[0m Upserted category: behavioral
+[90m2026-08-08T14:35:36.644Z[0m [32m[1mINFO[0m Upserted category: hr
+[90m2026-08-08T14:35:36.646Z[0m [32m[1mINFO[0m Upserted category: system-design
+[90m2026-08-08T14:35:36.647Z[0m [32m[1mINFO[0m Upserted category: resume
+[90m2026-08-08T14:35:36.648Z[0m [32m[1mINFO[0m Upserted category: company
+[90m2026-08-08T14:35:36.650Z[0m [32m[1mINFO[0m Upserted category: career
+[90m2026-08-08T14:35:36.653Z[0m [32m[1mINFO[0m Upserted category: experiences
+[90m2026-08-08T14:35:36.655Z[0m [32m[1mINFO[0m Upserted category: general
+[90m2026-08-08T14:35:36.655Z[0m [32m[1mINFO[0m ✅ Seeded 10 community categories.
+[90m2026-08-08T14:35:36.656Z[0m [32m[1mINFO[0m Database disconnected gracefully

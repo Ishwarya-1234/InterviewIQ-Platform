@@ -28,12 +28,15 @@ export interface SocialAuthPayload {
 }
 
 // ─── User ───────────────────────────────────────────────────
+export type UserRole = "USER" | "MODERATOR" | "ADMIN";
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
   avatar?: string;
   provider?: "google" | "linkedin" | "github" | "email";
+  role?: UserRole;
   createdAt: string;
 }
 

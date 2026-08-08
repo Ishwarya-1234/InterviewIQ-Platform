@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Plus } from "lucide-react";
+import { communityService } from "../../../services/community.service";
+import type {
+  CategorySlug,
+  CommunityPost,
+  SortOption,
+} from "../../../types/community";
+import CategoryBar from "../../../components/community/CategoryBar";
+import SearchSortBar from "../../../components/community/SearchSortBar";
+import QuestionCard from "../../../components/community/QuestionCard";
+import Button from "../../../components/ui/Button";
+
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.05 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: "easeOut" as const },
+  },
+};
+
+function Questions() {
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [category, setCategory] = useState<CategorySlug | undefined>();
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortOption>("latest");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    communityService
+      .getPosts({ type: "question", category, search, sort })
+      .then((data) => {
+        if (active) {
+          setPosts(data);
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [category, search, sort]);
+
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="flex flex-col gap-6"
+    >
+      <motion.div
+        variants={itemVariants}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div>
+          <h2 className="text-heading-3 font-bold text-text-primary">
+            Interview Questions
+          </h2>
+          <p className="mt-1 text-body-sm text-text-secondary">
+            Ask and answer real interview questions.
+          </p>
+        </div>
+        <Link to="/community/questions/new">
+          <Button icon={<Plus className="w-4 h-4" />} iconPosition="left">
+            Ask a Question
+          </Button>
+        </Link>
+      </motion.div>
+
+      <motion.div variants={itemVariants}>
+        <SearchSortBar
+          search={search}
+          onSearchChange={setSearch}
+          sort={sort}
+          onSortChange={setSort}
+          placeholder="Search questions..."
+        />
+      </motion.div>
+
+      <motion.div variants={itemVariants}>
+        <CategoryBar active={category} onSelect={setCategory} />
+      </motion.div>
+
+      {loading ? (
+        <div className="py-12 text-center text-body-sm text-text-secondary">
+          Loading questions...
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="py-12 text-center text-body-sm text-text-secondary">
+          No questions found. Try a different search or category.
+        </div>
+      ) : (
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          {posts.map((post) => (
+            <QuestionCard key={post.id} post={post} />
+          ))}
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
+
+export default Questions;

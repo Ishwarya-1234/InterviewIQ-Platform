@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./store/AuthProvider";
 import ErrorBoundary from "./components/common/ErrorBoundary";
@@ -14,9 +15,53 @@ import CareerRoadmap from "./pages/CareerRoadmap/CareerRoadmap";
 import JobTracker from "./pages/JobTracker/JobTracker";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Profile from "./pages/Profile/Profile";
+import PublicUserProfile from "./pages/Profile/PublicUserProfile";
 import Assessment from "./pages/Assessment/Assessment";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
+
+// Community — lazy-loaded for code splitting
+const CommunityLayout = lazy(() => import("./pages/Community/CommunityLayout"));
+const CommunityHome = lazy(() => import("./pages/Community/CommunityHome"));
+const Discussions = lazy(
+  () => import("./pages/Community/Discussions/Discussions"),
+);
+const DiscussionDetail = lazy(
+  () => import("./pages/Community/Discussions/DiscussionDetail"),
+);
+const CreateDiscussion = lazy(
+  () => import("./pages/Community/Discussions/CreateDiscussion"),
+);
+const Questions = lazy(() => import("./pages/Community/Questions/Questions"));
+const QuestionDetail = lazy(
+  () => import("./pages/Community/Questions/QuestionDetail"),
+);
+const CreateQuestion = lazy(
+  () => import("./pages/Community/Questions/CreateQuestion"),
+);
+const Experiences = lazy(
+  () => import("./pages/Community/Experiences/Experiences"),
+);
+const ExperienceDetail = lazy(
+  () => import("./pages/Community/Experiences/ExperienceDetail"),
+);
+const ShareExperience = lazy(
+  () => import("./pages/Community/Experiences/ShareExperience"),
+);
+const Articles = lazy(() => import("./pages/Community/Articles/Articles"));
+const ArticleDetail = lazy(
+  () => import("./pages/Community/Articles/ArticleDetail"),
+);
+const MyArticles = lazy(() => import("./pages/Community/Articles/MyArticles"));
+const CreateArticle = lazy(
+  () => import("./pages/Community/Articles/CreateArticle"),
+);
+
+const LoadingFallback = () => (
+  <div className="min-h-[40vh] flex items-center justify-center text-body-sm text-text-secondary">
+    Loading...
+  </div>
+);
 
 function App() {
   return (
@@ -122,6 +167,49 @@ function App() {
             element={
               <ProtectedRoute>
                 <Assessment />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Community routes — protected, nested under CommunityLayout */}
+          <Route
+            path="/community"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={<LoadingFallback />}>
+                  <CommunityLayout />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<CommunityHome />} />
+            <Route path="discussions" element={<Discussions />} />
+            <Route path="discussions/new" element={<CreateDiscussion />} />
+            <Route path="discussions/:id" element={<DiscussionDetail />} />
+            <Route path="questions" element={<Questions />} />
+            <Route path="questions/new" element={<CreateQuestion />} />
+            <Route path="questions/:id" element={<QuestionDetail />} />
+            <Route path="interview-experiences" element={<Experiences />} />
+            <Route
+              path="interview-experiences/new"
+              element={<ShareExperience />}
+            />
+            <Route
+              path="interview-experiences/:id"
+              element={<ExperienceDetail />}
+            />
+            <Route path="articles" element={<Articles />} />
+            <Route path="articles/new" element={<CreateArticle />} />
+            <Route path="articles/my" element={<MyArticles />} />
+            <Route path="articles/:id" element={<ArticleDetail />} />
+          </Route>
+
+          {/* Public user profile — coexists with /profile */}
+          <Route
+            path="/u/:userId"
+            element={
+              <ProtectedRoute>
+                <PublicUserProfile />
               </ProtectedRoute>
             }
           />

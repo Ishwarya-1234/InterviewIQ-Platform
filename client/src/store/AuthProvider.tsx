@@ -19,7 +19,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const restoreSession = async () => {
       const token = getStoredToken();
       if (!token) {
-        dispatch({ type: "SESSION_EXPIRED" });
+        // No previous session — initialize as logged out without any error.
+        dispatch({ type: "LOGOUT" });
         return;
       }
 

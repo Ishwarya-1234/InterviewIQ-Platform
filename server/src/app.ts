@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.routes";
 import resumeRoutes from "./routes/resume.routes";
+import communityRoutes from "./routes/community.routes";
 import { API_PREFIX } from "./config/constants";
 
 const app = express();
@@ -19,5 +20,6 @@ app.get("/health", (_req, res) => {
 // ─── Routes ────────────────────────────────────────────────
 app.use(`${API_PREFIX}/auth`, authRoutes);
 app.use(`${API_PREFIX}/resume`, resumeRoutes);
+app.use(`${API_PREFIX}/community`, communityRoutes);
 
 export default app;

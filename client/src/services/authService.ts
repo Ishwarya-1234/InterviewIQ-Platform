@@ -15,34 +15,25 @@ import {
   clearAuthStorage,
 } from "./api";
 
+// ─── Shared auth response shape ───────────────────────────
+interface AuthResponseData {
+  user: AuthUser;
+  token: string;
+  refreshToken: string;
+}
+
 // ─── Login ─────────────────────────────────────────────────
 export async function login(
   payload: LoginPayload,
 ): Promise<ApiResponse<{ user: AuthUser }>> {
-  // Backend returns { success, data: { id, name, email, provider, createdAt } }
-  // We need to map it to { success, data: { user: { id, name, email, ... } } }
-  const response = await post<{
-    id: string;
-    name: string;
-    email: string;
-    provider: string | null;
-    createdAt: string;
-  }>("/auth/login", payload);
+  const response = await post<AuthResponseData>("/auth/login", payload);
 
   if (response.success && response.data) {
-    const userData = response.data;
-    const user: AuthUser = {
-      id: userData.id,
-      name: userData.name,
-      email: userData.email,
-      provider:
-        userData.provider === "email"
-          ? "email"
-          : (userData.provider as AuthUser["provider"]),
-      createdAt: userData.createdAt,
-    };
+    // Persist tokens for subsequent authenticated requests.
+    setStoredToken(response.data.token);
+    setStoredRefreshToken(response.data.refreshToken);
 
-    return { success: true, data: { user } };
+    return { success: true, data: { user: response.data.user } };
   }
 
   return { success: false, error: response.error || "Login failed" };
@@ -54,11 +45,7 @@ export async function register(
 ): Promise<
   ApiResponse<{ user: AuthUser; token: string; refreshToken: string }>
 > {
-  const response = await post<{
-    user: AuthUser;
-    token: string;
-    refreshToken: string;
-  }>("/auth/register", payload);
+  const response = await post<AuthResponseData>("/auth/register", payload);
 
   if (response.success && response.data) {
     setStoredToken(response.data.token);
@@ -88,11 +75,7 @@ export async function socialAuth(
 ): Promise<
   ApiResponse<{ user: AuthUser; token: string; refreshToken: string }>
 > {
-  const response = await post<{
-    user: AuthUser;
-    token: string;
-    refreshToken: string;
-  }>("/auth/oauth", payload);
+  const response = await post<AuthResponseData>("/auth/oauth", payload);
 
   if (response.success && response.data) {
     setStoredToken(response.data.token);

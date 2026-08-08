@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
 import AuthInput from "../../components/auth/AuthInput";
@@ -20,9 +21,22 @@ interface LoginFormValues {
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { showSuccess } = useToast();
   const { login, isAuthenticated, isLoading, isSubmitting, error } = useAuth();
   const [apiError, setApiError] = useState<string | null>(null);
+  const [showLogoutSuccess] = useState(() => {
+    const state = location.state as { logoutSuccess?: boolean } | null;
+    return state?.logoutSuccess ?? false;
+  });
+
+  // Clear the logout flag from navigation state once so a refresh doesn't re-show it
+  useEffect(() => {
+    if (showLogoutSuccess) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Navigate when login succeeds
   useEffect(() => {
@@ -66,6 +80,12 @@ function Login() {
         title="Welcome back"
         subtitle="Sign in to your account to continue"
       >
+        {showLogoutSuccess && (
+          <div className="mb-4 flex items-center gap-2 p-3 bg-emerald-900/30 border border-emerald-700 rounded-lg text-emerald-400 text-sm">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            Logged out successfully.
+          </div>
+        )}
         <form onSubmit={handleSubmit} noValidate>
           <AuthInput
             label="Email"

@@ -1,0 +1,10 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "interview_iq", schema "public" at "localhost:5432"
+
+- Introspecting based on datasource defined in prisma\schema.prisma
+✔ Introspected 6 models and wrote them into prisma\schema.prisma in 232ms
+      
+Run prisma generate to generate Prisma Client.
+

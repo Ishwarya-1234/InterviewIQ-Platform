@@ -29,7 +29,7 @@ function DashboardNavbar({ onMobileMenuClick }: DashboardNavbarProps) {
   const handleLogout = async () => {
     setProfileOpen(false);
     await logout();
-    navigate("/login");
+    navigate("/login", { state: { logoutSuccess: true } });
   };
 
   const navigateTo = (path: string) => {

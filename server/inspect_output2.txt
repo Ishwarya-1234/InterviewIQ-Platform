@@ -1,0 +1,16 @@
+=== Tables in public schema ===
+ - Assessment
+ - CommunityBookmark
+ - CommunityCategory
+ - CommunityPost
+ - CommunityReply
+ - CommunityVote
+ - Interview
+ - Progress
+ - Resume
+ - Skill
+ - User
+ - _prisma_migrations
+=== _prisma_migrations rows ===
+ - 20260724085555_init finished: 2026-08-08T13:37:07.953Z
+ - 20260808134312_init_community finished: 2026-08-08T13:43:12.459Z

@@ -28,7 +28,7 @@ function Profile() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="space-y-8">
         <ProfileHeader
           name={user?.name || "User"}
           avatar={user?.avatar}

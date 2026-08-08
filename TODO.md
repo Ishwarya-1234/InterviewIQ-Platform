@@ -1,61 +1,42 @@
-# Sprint 2 — Milestone 1: User Profile Page (UI only)
+# Phase 2 — Database-Backed Community
 
-## Structure
+## Implementation Checklist
 
-- [x] client/src/pages/Profile/Profile.tsx (main page)
-- [x] client/src/pages/Profile/components/ProfileHeader.tsx
-- [x] client/src/pages/Profile/components/AboutCard.tsx
-- [x] client/src/pages/Profile/components/SkillsCard.tsx
-- [x] client/src/pages/Profile/components/LanguagesCard.tsx
-- [x] client/src/pages/Profile/components/CommunityCard.tsx
-- [x] client/src/pages/Profile/components/ReputationCard.tsx
-- [x] client/src/pages/Profile/components/ActivityTimeline.tsx
+### Phase A — Auth/JWT Alignment (HIGH PRIORITY)
 
-## Profile Header
+- [x] `auth.ts` middleware — add `role` to JWT payload + `req.user`; add `requireRole(...)` factory
+- [x] `auth.service.ts` — add `role` to SafeUser; JWT signing (access+refresh); `validateToken`, `refresh`, `logout`
+- [x] `auth.controller.ts` — update login/register to return `{user, token, refreshToken}`; add validate/refresh/logout handlers
+- [x] `auth.routes.ts` — add `/validate`, `/refresh`, `/logout` routes
+- [x] Client `authService.ts` — update login to store token + expect new shape
+- [x] Client `types/auth.ts` — add `role` + `avatar` to AuthUser
+- [x] Verify server build after auth changes
 
-- [x] Premium gradient cover banner
-- [x] Profile picture OR avatar support (both prepared)
-- [x] User name, InterviewIQ Score, Tier badge
-- [x] Edit Profile button
+### Phase B — Schema DRAFT + Seed
 
-## About
+- [x] Add `DRAFT` to `PostStatus` enum (additive migration, non-destructive)
+- [x] Create `prisma/seed.ts` — upsert 10 categories
+- [x] Apply migration `20260808143330_add_draft_status` + run seed (10 categories upserted)
 
-- [x] Premium typography, expandable See More/See Less
+### Phase C — Backend Community Module
 
-## Skills
+- [x] `community.mapper.ts` — DB row ↔ client DTO conversion
+- [x] `community.service.ts` — getPosts, getPostById, getMyPosts, createPost, addReply, getCategories, getAuthorById, getPostsByAuthor, vote (toggle), bookmark, moderation
+- [x] `community.validator.ts` — create post/reply/moderation rules
+- [x] `community.controller.ts` — HTTP handlers
+- [x] `community.routes.ts` — wire routes with authenticate + requireRole(MODERATOR)
+- [x] `app.ts` — mount at `/api/v1/community`
+- [x] Verify server build (tsc passed, zero errors)
 
-- [x] Chip layout, no percentages/ratings/levels
+### Phase D — Client API Integration
 
-## Languages
+- [x] `community.service.ts` — replace mock with real API calls (same signatures)
+- [x] `types/community.ts` — add `hasVoted`, `isAuthor` optional fields
+- [x] Wire pages: loading/empty/error states
+- [x] Verify client build (tsc -b && vite build passed, zero errors)
 
-- [x] Chip layout, same design language as Skills
+### Phase E — Verification
 
-## Community Summary
-
-- [x] Articles, Discussions, Interview Experiences cards (clickable placeholders -> /community/\*)
-
-## Reputation Badges
-
-- [x] Premium locked badge cards (Helpful Contributor, Resume Expert, Mock Interview Champion, Top Mentor)
-
-## Activity Timeline
-
-- [x] Vertical timeline: Uploaded Resume, Completed Mock Interview, Published Article, Joined Discussion
-
-## Routing / Nav
-
-- [x] Add /profile protected route in App.tsx
-- [x] Add Profile nav item to DashboardSidebar
-- [x] Change DashboardNavbar "My Profile" to /profile
-
-## Design
-
-- [x] Design tokens only, Lucide icons, glassmorphism, Framer Motion (fade/stagger/hover lift)
-
-## Verification
-
-- [x] Client build: npm run build — zero errors
-- [x] Server build: npm run build — zero errors
-
-Scope: No Projects, Certifications, Achievements, Skill Levels, or Backend.
-</content>
+- [x] Server build clean (tsc passed, zero errors)
+- [x] Client build clean (tsc -b && vite build passed, zero errors)
+- [x] End-to-end verification

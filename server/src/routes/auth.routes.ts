@@ -4,6 +4,9 @@ import {
   register,
   forgotPassword,
   resetPassword,
+  validateToken,
+  refresh,
+  logout,
 } from "../controllers/auth.controller";
 import { validateRequest } from "../middlewares/validateRequest";
 import {
@@ -46,5 +49,23 @@ router.post(
   validateRequest(resetPasswordRules),
   resetPassword,
 );
+
+/**
+ * GET /auth/validate
+ * Validate the access token in the Authorization header.
+ */
+router.get("/validate", validateToken);
+
+/**
+ * POST /auth/refresh
+ * Issue a new access token from a refresh token.
+ */
+router.post("/refresh", refresh);
+
+/**
+ * POST /auth/logout
+ * Client-side logout (stateless JWT).
+ */
+router.post("/logout", logout);
 
 export default router;

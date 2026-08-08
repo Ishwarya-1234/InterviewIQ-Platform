@@ -82,7 +82,7 @@ function Dashboard() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white">
             {getGreeting()}, {firstName} 👋
@@ -92,7 +92,7 @@ function Dashboard() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat) => (
             <StatCard
               key={stat.label}
@@ -109,7 +109,7 @@ function Dashboard() {
             <Activity className="w-5 h-5 text-indigo-400" />
             <h2 className="text-lg font-semibold text-white">Quick Actions</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {quickActions.map((action) => (
               <QuickActionCard
                 key={action.title}

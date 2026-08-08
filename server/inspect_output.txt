@@ -1,0 +1,10 @@
+=== Tables in public schema ===
+ - Assessment
+ - Interview
+ - Progress
+ - Resume
+ - Skill
+ - User
+ - _prisma_migrations
+=== _prisma_migrations rows ===
+ - 20260724085555_init finished: 2026-08-08T13:37:07.953Z

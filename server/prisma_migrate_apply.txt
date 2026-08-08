@@ -1,0 +1,15 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "interview_iq", schema "public" at "localhost:5432"
+
+Applying migration `20260808143330_add_draft_status`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260808143330_add_draft_status/
+    └─ migration.sql
+
+Your database is now in sync with your schema.
+

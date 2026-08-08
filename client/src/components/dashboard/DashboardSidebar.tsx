@@ -7,6 +7,7 @@ import {
   Route,
   Briefcase,
   Settings,
+  MessagesSquare,
 } from "lucide-react";
 
 // ─── Navigation Items ──────────────────────────────────────
@@ -40,6 +41,11 @@ const navItems = [
     label: "Job Tracker",
     path: "/job-tracker",
     icon: Briefcase,
+  },
+  {
+    label: "Community",
+    path: "/community",
+    icon: MessagesSquare,
   },
   {
     label: "Settings",

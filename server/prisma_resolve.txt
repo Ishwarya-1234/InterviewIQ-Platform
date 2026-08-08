@@ -1,0 +1,7 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "interview_iq", schema "public" at "localhost:5432"
+
+Migration 20260724085555_init marked as applied.
+

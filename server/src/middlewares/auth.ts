@@ -3,16 +3,20 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 
 // ─── Types ─────────────────────────────────────────────────
+export type UserRole = "USER" | "MODERATOR" | "ADMIN";
+
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
     email: string;
+    role: UserRole;
   };
 }
 
 interface JwtPayload {
   userId: string;
   email: string;
+  role: UserRole;
 }
 
 // ─── Auth Middleware ───────────────────────────────────────
@@ -44,6 +48,7 @@ export function authenticate(
     req.user = {
       id: decoded.userId,
       email: decoded.email,
+      role: decoded.role ?? "USER",
     };
     next();
   } catch (error) {
@@ -57,4 +62,39 @@ export function authenticate(
       message,
     });
   }
+}
+
+// ─── Role Guard ────────────────────────────────────────────
+/**
+ * Middleware factory that restricts a route to specific roles.
+ * Must be used AFTER `authenticate`.
+ *
+ * @param roles - The roles allowed to access the route.
+ */
+export function requireRole(
+  ...roles: UserRole[]
+): (req: AuthenticatedRequest, res: Response, next: NextFunction) => void {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({
+        success: false,
+        message: "You do not have permission to perform this action.",
+      });
+      return;
+    }
+
+    next();
+  };
 }

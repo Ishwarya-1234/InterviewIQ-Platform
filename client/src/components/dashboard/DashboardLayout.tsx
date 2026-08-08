@@ -22,14 +22,11 @@ function DashboardLayout({ children }: DashboardLayoutProps) {
         onToggle={toggleSidebar}
         onMobileClose={closeMobileSidebar}
       />
-      <div
-        className={
-          "flex-1 flex flex-col transition-all duration-300 " +
-          (sidebarCollapsed ? "md:ml-16" : "md:ml-64")
-        }
-      >
+      <div className="flex-1 flex flex-col transition-all duration-300 min-w-0">
         <DashboardNavbar onMobileMenuClick={openMobileSidebar} />
-        <main className="flex-1 p-4 sm:p-6 overflow-auto">{children}</main>
+        <main className="flex-1 p-6 sm:p-8 xl:p-10 overflow-auto">
+          {children}
+        </main>
       </div>
     </div>
   );
