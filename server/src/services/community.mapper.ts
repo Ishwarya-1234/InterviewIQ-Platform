@@ -93,7 +93,7 @@ export interface ReplyRow {
   postId: string;
   author: AuthorRow;
   createdAt: Date;
-  votes?: Array<{ value: number }>;
+  votes?: Array<{ value: number; userId: string }>;
 }
 
 export interface PostRow {
@@ -115,7 +115,7 @@ export interface PostRow {
   viewCount: number;
   createdAt: Date;
   replies?: ReplyRow[];
-  votes?: Array<{ value: number }>;
+  votes?: Array<{ value: number; userId: string }>;
 }
 
 // ─── Output DTOs ───────────────────────────────────────────
@@ -138,6 +138,8 @@ export interface CommunityReplyDto {
   body: string;
   upvoteCount: number;
   createdAt: string;
+  hasVoted?: boolean;
+  isAuthor?: boolean;
 }
 
 export interface CommunityPostDto {
@@ -184,9 +186,12 @@ export function toCategoryDto(category: CategoryRow): CommunityCategoryDto {
   };
 }
 
-export function toReplyDto(reply: ReplyRow): CommunityReplyDto {
+export function toReplyDto(
+  reply: ReplyRow,
+  currentUserId?: string,
+): CommunityReplyDto {
   const upvoteCount = reply.votes?.reduce((sum, v) => sum + v.value, 0) ?? 0;
-  return {
+  const dto: CommunityReplyDto = {
     id: reply.id,
     postId: reply.postId,
     author: toAuthorDto(reply.author),
@@ -194,13 +199,22 @@ export function toReplyDto(reply: ReplyRow): CommunityReplyDto {
     upvoteCount,
     createdAt: reply.createdAt.toISOString(),
   };
+
+  if (currentUserId) {
+    dto.hasVoted = reply.votes?.some(
+      (vote) => vote.userId === currentUserId && vote.value > 0,
+    ) ?? false;
+    dto.isAuthor = reply.author.id === currentUserId;
+  }
+
+  return dto;
 }
 
 /**
  * Convert a Prisma post row (with nested author/category/replies/votes) into
  * the client-facing CommunityPost DTO with lowercase types.
  */
-export function toPostDto(post: PostRow): CommunityPostDto {
+export function toPostDto(post: PostRow, currentUserId?: string): CommunityPostDto {
   const dto: CommunityPostDto = {
     id: post.id,
     type: POST_TYPE_MAP[post.type],
@@ -224,7 +238,16 @@ export function toPostDto(post: PostRow): CommunityPostDto {
   };
 
   if (post.replies && post.replies.length > 0) {
-    dto.replies = post.replies.map(toReplyDto);
+    dto.replies = post.replies.map((reply) =>
+      toReplyDto(reply, currentUserId),
+    );
+  }
+
+  if (currentUserId) {
+    dto.hasVoted = post.votes?.some(
+      (vote) => vote.userId === currentUserId && vote.value > 0,
+    ) ?? false;
+    dto.isAuthor = post.author.id === currentUserId;
   }
 
   return dto;

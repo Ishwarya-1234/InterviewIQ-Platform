@@ -49,7 +49,11 @@ function DiscussionCard({ post }: DiscussionCardProps) {
             {post.viewCount}
           </span>
         </div>
-        <VoteButton count={post.upvoteCount} />
+        <VoteButton
+          count={post.upvoteCount}
+          active={post.hasVoted}
+          postId={post.id}
+        />
       </div>
     </motion.article>
   );

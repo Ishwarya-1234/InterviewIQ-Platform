@@ -1,4 +1,12 @@
-// ─── Types ─────────────────────────────────────────────────
+import {
+  login as loginWithSession,
+  register as registerWithSession,
+} from "./authService";
+
+// ─── Legacy compatibility wrappers ─────────────────────────
+// These functions retain their existing exports while delegating to the
+// shared API client. This keeps the API base URL defined in one place and
+// preserves the JWT + refresh-token session returned by the backend.
 
 export interface RegisterUserData {
   name: string;
@@ -11,7 +19,7 @@ export interface RegisterResponseData {
   id: string;
   name: string;
   email: string;
-  provider: string;
+  provider?: string;
   createdAt: string;
 }
 
@@ -21,12 +29,6 @@ export interface RegisterResult {
   message?: string;
   error?: string;
 }
-
-// ─── Configuration ────────────────────────────────────────
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
-
-const REGISTER_ENDPOINT = `${API_BASE_URL}/api/v1/auth/register`;
 
 // ─── registerUser ──────────────────────────────────────────
 
@@ -42,48 +44,15 @@ const REGISTER_ENDPOINT = `${API_BASE_URL}/api/v1/auth/register`;
 export async function registerUser(
   data: RegisterUserData,
 ): Promise<RegisterResult> {
-  try {
-    const response = await fetch(REGISTER_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-        confirmPassword: data.confirmPassword,
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      return {
-        success: false,
-        error:
-          result.message ||
-          result.error ||
-          `Registration failed (${response.status})`,
-      };
-    }
-
-    return {
-      success: true,
-      data: result.data as RegisterResponseData,
-      message: result.message,
-    };
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Network error. Please check your connection and try again.";
-
-    return {
-      success: false,
-      error: message,
-    };
+  const response = await registerWithSession(data);
+  if (!response.success || !response.data) {
+    return { success: false, error: response.error || "Registration failed" };
   }
+
+  return {
+    success: true,
+    data: response.data.user,
+  };
 }
 
 // ─── Login Types ──────────────────────────────────────────
@@ -97,7 +66,7 @@ export interface LoginResponseData {
   id: string;
   name: string;
   email: string;
-  provider: string | null;
+  provider?: string | null;
   createdAt: string;
 }
 
@@ -107,10 +76,6 @@ export interface LoginResult {
   message?: string;
   error?: string;
 }
-
-// ─── Configuration (login) ────────────────────────────────
-
-const LOGIN_ENDPOINT = `${API_BASE_URL}/api/v1/auth/login`;
 
 // ─── loginUser ────────────────────────────────────────────
 
@@ -124,50 +89,13 @@ const LOGIN_ENDPOINT = `${API_BASE_URL}/api/v1/auth/login`;
  * @returns     LoginResult with success / error information
  */
 export async function loginUser(data: LoginUserData): Promise<LoginResult> {
-  try {
-    const response = await fetch(LOGIN_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: data.email,
-        password: data.password,
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      // Handle 401 Unauthorized (invalid credentials) specifically
-      if (response.status === 401) {
-        return {
-          success: false,
-          error: result.message || "Invalid email or password",
-        };
-      }
-
-      return {
-        success: false,
-        error:
-          result.message || result.error || `Login failed (${response.status})`,
-      };
-    }
-
-    return {
-      success: true,
-      data: result.data as LoginResponseData,
-      message: result.message,
-    };
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Network error. Please check your connection and try again.";
-
-    return {
-      success: false,
-      error: message,
-    };
+  const response = await loginWithSession(data);
+  if (!response.success || !response.data) {
+    return { success: false, error: response.error || "Login failed" };
   }
+
+  return {
+    success: true,
+    data: response.data.user,
+  };
 }

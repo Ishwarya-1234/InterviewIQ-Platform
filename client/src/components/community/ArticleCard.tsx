@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FileText, Eye, Bookmark } from "lucide-react";
+import { FileText, Eye, MessageCircle } from "lucide-react";
 import type { CommunityPost } from "../../types/community";
 import AuthorRow from "./AuthorRow";
 import ReviewStatusBadge from "./ReviewStatusBadge";
@@ -65,8 +65,8 @@ function ArticleCard({ post, showStatus = false }: ArticleCardProps) {
           {post.viewCount}
         </span>
         <span className="flex items-center gap-1.5">
-          <Bookmark className="w-4 h-4" />
-          {post.replyCount} saved
+          <MessageCircle className="w-4 h-4" />
+          {post.replyCount} comments
         </span>
       </div>
     </motion.article>

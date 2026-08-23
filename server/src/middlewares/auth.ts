@@ -64,6 +64,37 @@ export function authenticate(
   }
 }
 
+/**
+ * Reads a valid JWT when one is supplied, while preserving anonymous access
+ * for public endpoints. Invalid or absent credentials are treated as an
+ * anonymous request; protected routes continue to use `authenticate`.
+ */
+export function authenticateOptional(
+  req: AuthenticatedRequest,
+  _res: Response,
+  next: NextFunction,
+): void {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    next();
+    return;
+  }
+
+  try {
+    const decoded = jwt.verify(authHeader.split(" ")[1], env.JWT_SECRET) as JwtPayload;
+    req.user = {
+      id: decoded.userId,
+      email: decoded.email,
+      role: decoded.role ?? "USER",
+    };
+  } catch {
+    // The endpoint remains public; only successfully verified tokens set req.user.
+  }
+
+  next();
+}
+
 // ─── Role Guard ────────────────────────────────────────────
 /**
  * Middleware factory that restricts a route to specific roles.

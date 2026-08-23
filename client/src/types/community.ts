@@ -97,6 +97,8 @@ export interface CommunityReply {
   body: string;
   upvoteCount: number;
   createdAt: string;
+  hasVoted?: boolean;
+  isAuthor?: boolean;
 }
 
 // ─── Article review status label ───────────────────────────

@@ -57,7 +57,11 @@ function QuestionCard({ post }: QuestionCardProps) {
           <MessageCircle className="w-4 h-4" />
           {post.replyCount} answers
         </span>
-        <VoteButton count={post.upvoteCount} />
+        <VoteButton
+          count={post.upvoteCount}
+          active={post.hasVoted}
+          postId={post.id}
+        />
       </div>
     </motion.article>
   );

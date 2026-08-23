@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
@@ -10,7 +10,7 @@ import Divider from "../../components/auth/Divider";
 import AuthSubmitButton from "../../components/auth/AuthSubmitButton";
 import { useForm } from "../../hooks/useForm";
 import { useToast } from "../../hooks/useToast";
-import { registerUser } from "../../services/auth.service";
+import { useAuth } from "../../hooks/useAuth";
 import {
   validateEmail,
   validatePasswordRegister,
@@ -28,8 +28,24 @@ interface RegisterFormValues {
 function Register() {
   const navigate = useNavigate();
   const { showSuccess } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { register, isAuthenticated, isLoading, isSubmitting, error } =
+    useAuth();
   const [apiError, setApiError] = useState<string | null>(null);
+
+  // Registration establishes the same authenticated session as login.
+  useEffect(() => {
+    if (isAuthenticated && !isLoading) {
+      showSuccess("Account created successfully!");
+      const timer = setTimeout(() => navigate("/dashboard"), 900);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, isLoading, navigate, showSuccess]);
+
+  useEffect(() => {
+    if (error) {
+      setApiError(error);
+    }
+  }, [error]);
 
   const validate = (values: RegisterFormValues) => ({
     name: validateName(values.name),
@@ -43,32 +59,12 @@ function Register() {
 
   const handleRegisterSubmit = async (values: RegisterFormValues) => {
     setApiError(null);
-    setIsSubmitting(true);
-
-    try {
-      const result = await registerUser({
-        name: values.name,
-        email: values.email,
-        password: values.password,
-        confirmPassword: values.confirmPassword,
-      });
-
-      if (result.success) {
-        showSuccess("Account created successfully!");
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        navigate("/login");
-      } else {
-        setApiError(result.error || "Registration failed. Please try again.");
-      }
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred. Please try again.";
-      setApiError(message);
-    } finally {
-      setIsSubmitting(false);
-    }
+    await register({
+      name: values.name,
+      email: values.email,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+    });
   };
 
   const { values, errors, touched, handleChange, handleBlur, handleSubmit } =

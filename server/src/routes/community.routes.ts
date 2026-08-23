@@ -13,7 +13,11 @@ import {
   getPendingPosts,
   moderatePost,
 } from "../controllers/community.controller";
-import { authenticate, requireRole } from "../middlewares/auth";
+import {
+  authenticate,
+  authenticateOptional,
+  requireRole,
+} from "../middlewares/auth";
 
 const router = Router();
 
@@ -41,9 +45,9 @@ const router = Router();
 
 // ─── Public reads ──────────────────────────────────────────
 router.get("/categories", getCategories);
-router.get("/posts/:id", getPostById);
-router.get("/posts", getPosts);
-router.get("/users/:id/posts", getPostsByAuthor);
+router.get("/posts/:id", authenticateOptional, getPostById);
+router.get("/posts", authenticateOptional, getPosts);
+router.get("/users/:id/posts", authenticateOptional, getPostsByAuthor);
 router.get("/users/:id", getAuthorById);
 
 // ─── Authenticated reads ───────────────────────────────────

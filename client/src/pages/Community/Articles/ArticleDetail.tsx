@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Eye,
-  Bookmark,
+  MessageCircle,
   Clock,
   XCircle,
   CheckCircle2,
@@ -35,6 +35,7 @@ function ArticleDetail() {
   const [loading, setLoading] = useState(true);
   const [replyText, setReplyText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -54,14 +55,24 @@ function ArticleDetail() {
     e.preventDefault();
     if (!replyText.trim() || !post) return;
     setSubmitting(true);
-    const reply = await communityService.addReply(post.id, replyText.trim());
-    setPost({
-      ...post,
-      replyCount: post.replyCount + 1,
-      replies: [...(post.replies ?? []), reply],
-    });
-    setReplyText("");
-    setSubmitting(false);
+    setReplyError(null);
+    try {
+      const reply = await communityService.addReply(post.id, replyText.trim());
+      setPost((currentPost) =>
+        currentPost
+          ? {
+              ...currentPost,
+              replyCount: currentPost.replyCount + 1,
+              replies: [...(currentPost.replies ?? []), reply],
+            }
+          : currentPost,
+      );
+      setReplyText("");
+    } catch (error) {
+      setReplyError(error instanceof Error ? error.message : "Failed to post comment");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -179,8 +190,8 @@ function ArticleDetail() {
             {post.viewCount}
           </span>
           <span className="flex items-center gap-1.5">
-            <Bookmark className="w-4 h-4" />
-            {post.replyCount} saved
+            <MessageCircle className="w-4 h-4" />
+            {post.replyCount} comments
           </span>
         </div>
       </motion.article>
@@ -220,6 +231,11 @@ function ArticleDetail() {
             Post Comment
           </Button>
         </div>
+        {replyError && (
+          <p className="mt-3 text-body-sm text-error" role="alert">
+            {replyError}
+          </p>
+        )}
       </form>
     </div>
   );

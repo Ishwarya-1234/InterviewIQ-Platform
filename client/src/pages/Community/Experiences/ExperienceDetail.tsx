@@ -32,6 +32,7 @@ function ExperienceDetail() {
   const [loading, setLoading] = useState(true);
   const [replyText, setReplyText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,14 +52,24 @@ function ExperienceDetail() {
     e.preventDefault();
     if (!replyText.trim() || !post) return;
     setSubmitting(true);
-    const reply = await communityService.addReply(post.id, replyText.trim());
-    setPost({
-      ...post,
-      replyCount: post.replyCount + 1,
-      replies: [...(post.replies ?? []), reply],
-    });
-    setReplyText("");
-    setSubmitting(false);
+    setReplyError(null);
+    try {
+      const reply = await communityService.addReply(post.id, replyText.trim());
+      setPost((currentPost) =>
+        currentPost
+          ? {
+              ...currentPost,
+              replyCount: currentPost.replyCount + 1,
+              replies: [...(currentPost.replies ?? []), reply],
+            }
+          : currentPost,
+      );
+      setReplyText("");
+    } catch (error) {
+      setReplyError(error instanceof Error ? error.message : "Failed to post reply");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -186,7 +197,11 @@ function ExperienceDetail() {
         )}
 
         <div className="mt-6 pt-5 border-t border-border-subtle flex items-center gap-3">
-          <VoteButton count={post.upvoteCount} />
+          <VoteButton
+            count={post.upvoteCount}
+            active={post.hasVoted}
+            postId={post.id}
+          />
           <span className="text-body-sm text-text-secondary">
             {post.replyCount} replies
           </span>
@@ -228,6 +243,11 @@ function ExperienceDetail() {
             Post Reply
           </Button>
         </div>
+        {replyError && (
+          <p className="mt-3 text-body-sm text-error" role="alert">
+            {replyError}
+          </p>
+        )}
       </form>
     </div>
   );

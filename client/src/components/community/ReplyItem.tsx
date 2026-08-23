@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { CommunityReply } from "../../types/community";
 import AuthorRow from "./AuthorRow";
 import VoteButton from "./VoteButton";
@@ -8,17 +7,6 @@ interface ReplyItemProps {
 }
 
 function ReplyItem({ reply }: ReplyItemProps) {
-  const [voted, setVoted] = useState(false);
-  const [count, setCount] = useState(reply.upvoteCount);
-
-  const handleVote = () => {
-    setVoted((prev) => {
-      const isVoted = !prev;
-      setCount((c) => c + (isVoted ? 1 : -1));
-      return isVoted;
-    });
-  };
-
   const timeAgo = new Date(reply.createdAt).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -29,9 +17,9 @@ function ReplyItem({ reply }: ReplyItemProps) {
       <div className="flex items-center justify-between gap-3 mb-3">
         <AuthorRow author={reply.author} timestamp={timeAgo} />
         <VoteButton
-          count={count}
-          active={voted}
-          onVote={handleVote}
+          count={reply.upvoteCount}
+          active={reply.hasVoted}
+          replyId={reply.id}
           size="sm"
         />
       </div>

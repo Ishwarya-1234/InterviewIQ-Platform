@@ -16,6 +16,7 @@ function QuestionDetail() {
   const [loading, setLoading] = useState(true);
   const [answerText, setAnswerText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -35,14 +36,24 @@ function QuestionDetail() {
     e.preventDefault();
     if (!answerText.trim() || !post) return;
     setSubmitting(true);
-    const reply = await communityService.addReply(post.id, answerText.trim());
-    setPost({
-      ...post,
-      replyCount: post.replyCount + 1,
-      replies: [...(post.replies ?? []), reply],
-    });
-    setAnswerText("");
-    setSubmitting(false);
+    setAnswerError(null);
+    try {
+      const reply = await communityService.addReply(post.id, answerText.trim());
+      setPost((currentPost) =>
+        currentPost
+          ? {
+              ...currentPost,
+              replyCount: currentPost.replyCount + 1,
+              replies: [...(currentPost.replies ?? []), reply],
+            }
+          : currentPost,
+      );
+      setAnswerText("");
+    } catch (error) {
+      setAnswerError(error instanceof Error ? error.message : "Failed to post answer");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -121,7 +132,11 @@ function QuestionDetail() {
         </p>
 
         <div className="mt-6 pt-5 border-t border-border-subtle flex items-center gap-3">
-          <VoteButton count={post.upvoteCount} />
+          <VoteButton
+            count={post.upvoteCount}
+            active={post.hasVoted}
+            postId={post.id}
+          />
           <span className="text-body-sm text-text-secondary">
             {post.replyCount} answers
           </span>
@@ -163,6 +178,11 @@ function QuestionDetail() {
             Post Answer
           </Button>
         </div>
+        {answerError && (
+          <p className="mt-3 text-body-sm text-error" role="alert">
+            {answerError}
+          </p>
+        )}
       </form>
     </div>
   );

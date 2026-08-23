@@ -2,6 +2,7 @@ import { getPrismaClient } from "../config/database";
 import { logger } from "../config/logger";
 import {
   toPostDto,
+  toReplyDto,
   toAuthorDto,
   toCategoryDto,
   typeToDb,
@@ -119,16 +120,9 @@ export class CommunityService {
     });
 
     return posts.map((post) => {
-      const votes = post.votes ?? [];
-      const dto = toPostDto(post as never);
+      const dto = toPostDto(post as never, currentUserId);
       // Strip replies for list responses to keep payloads lean.
       delete dto.replies;
-      if (currentUserId) {
-        dto.hasVoted = votes.some(
-          (v) => v.userId === currentUserId && v.value > 0,
-        );
-        dto.isAuthor = post.authorId === currentUserId;
-      }
       return dto;
     });
   }
@@ -169,15 +163,7 @@ export class CommunityService {
       data: { viewCount: { increment: 1 } },
     });
 
-    const votes = post.votes ?? [];
-    const dto = toPostDto(post as never);
-    if (currentUserId) {
-      dto.hasVoted = votes.some(
-        (v) => v.userId === currentUserId && v.value > 0,
-      );
-      dto.isAuthor = post.authorId === currentUserId;
-    }
-    return dto;
+    return toPostDto(post as never, currentUserId);
   }
 
   /**
@@ -203,7 +189,7 @@ export class CommunityService {
     });
 
     return posts.map((post) => {
-      const dto = toPostDto(post as never);
+      const dto = toPostDto(post as never, userId);
       delete dto.replies;
       return dto;
     });
@@ -299,14 +285,7 @@ export class CommunityService {
       },
     });
 
-    return {
-      id: reply.id,
-      postId: reply.postId,
-      author: toAuthorDto(reply.author),
-      body: reply.content,
-      upvoteCount: 0,
-      createdAt: reply.createdAt.toISOString(),
-    };
+    return toReplyDto(reply as never, userId);
   }
 
   /**
@@ -340,7 +319,10 @@ export class CommunityService {
   /**
    * Fetch public posts authored by a given user.
    */
-  async getPostsByAuthor(authorId: string): Promise<CommunityPostDto[]> {
+  async getPostsByAuthor(
+    authorId: string,
+    currentUserId?: string,
+  ): Promise<CommunityPostDto[]> {
     const prisma = getPrismaClient();
 
     const posts = await prisma.communityPost.findMany({
@@ -366,7 +348,7 @@ export class CommunityService {
     });
 
     return posts.map((post) => {
-      const dto = toPostDto(post as never);
+      const dto = toPostDto(post as never, currentUserId);
       delete dto.replies;
       return dto;
     });

@@ -73,7 +73,11 @@ function ExperienceCard({ post }: ExperienceCardProps) {
       </div>
 
       <div className="mt-auto pt-5 flex items-center justify-between border-t border-border-subtle">
-        <VoteButton count={post.upvoteCount} />
+        <VoteButton
+          count={post.upvoteCount}
+          active={post.hasVoted}
+          postId={post.id}
+        />
         <Link
           to={`/community/interview-experiences/${post.id}`}
           className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-400 hover:text-accent-300 transition-colors"

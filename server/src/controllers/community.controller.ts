@@ -71,7 +71,7 @@ export async function getPosts(
       tags: req.query.tags ? String(req.query.tags).split(",") : undefined,
     };
 
-    const posts = await communityService.getPosts(filters);
+    const posts = await communityService.getPosts(filters, req.user?.id);
     res.status(200).json({ success: true, data: posts });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed";
@@ -85,7 +85,10 @@ export async function getPostById(
   _next: NextFunction,
 ): Promise<void> {
   try {
-    const post = await communityService.getPostById(String(req.params.id));
+    const post = await communityService.getPostById(
+      String(req.params.id),
+      req.user?.id,
+    );
     if (!post) {
       res.status(404).json({ success: false, message: "Post not found" });
       return;
@@ -192,10 +195,10 @@ export async function toggleVote(
     const userId = getUserId(req);
     const { postId, replyId } = req.body;
 
-    if (!postId && !replyId) {
+    if ((!postId && !replyId) || (postId && replyId)) {
       res.status(400).json({
         success: false,
-        message: "postId or replyId is required",
+        message: "Provide exactly one of postId or replyId",
       });
       return;
     }
@@ -267,6 +270,7 @@ export async function getPostsByAuthor(
   try {
     const posts = await communityService.getPostsByAuthor(
       String(req.params.id),
+      req.user?.id,
     );
     res.status(200).json({ success: true, data: posts });
   } catch (error) {
